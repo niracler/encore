@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://encore.niracler.com/?demo=poster-redesign&amp;lang=zh"><strong>看回放：Codex 重新设计课程海报</strong></a> ·
+  <a href="https://encore.niracler.com/?lang=zh"><strong>在线演示</strong></a> ·
   <a href="./README.md">English</a>
 </p>
 
-[![课程海报设计回放：左侧是对话和草图，右侧是当时的上下文](./docs/preview-zh.webp)](https://encore.niracler.com/?demo=poster-redesign&lang=zh)
+[![课程海报设计回放：左侧是对话和草图，右侧是当时的上下文](./docs/preview-zh.webp)](https://encore.niracler.com/?lang=zh)
 
 ## 回看自己的会话
 
