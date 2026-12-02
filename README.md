@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://encore.niracler.com/?demo=poster-redesign&amp;lang=en"><strong>Watch Codex redesign a course poster</strong></a> ·
+  <a href="https://encore.niracler.com/?lang=en"><strong>Live Demo</strong></a> ·
   <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
-[![Course poster replay with the conversation, a sketch and the context at that step](./docs/preview-en.webp)](https://encore.niracler.com/?demo=poster-redesign&lang=en)
+[![Course poster replay with the conversation, a sketch and the context at that step](./docs/preview-en.webp)](https://encore.niracler.com/?lang=en)
 
 ## Replay your own session
 
