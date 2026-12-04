@@ -61,6 +61,20 @@ function formatHostForUrl(host) {
   return clean.includes(':') ? `[${clean}]` : clean
 }
 
+function usesLocalhostDisplayHost(host) {
+  const normalized = String(host || '').trim().replace(/^\[|\]$/g, '').toLowerCase()
+  return normalized === '' || normalized === 'localhost' || normalized === '127.0.0.1' || normalized === '0.0.0.0' || normalized === '::'
+}
+
+function encodeBasePath(basePath) {
+  if (basePath === '/') return '/'
+  return `/${basePath
+    .slice(1, -1)
+    .split('/')
+    .map(segment => encodeURIComponent(segment))
+    .join('/')}/`
+}
+
 function lanAddressRank(address) {
   if (address.startsWith('192.168.')) return 0
   if (address.startsWith('10.')) return 1
@@ -115,6 +129,7 @@ export function serveReplayDir(rootDir, { port, host = '127.0.0.1', open = false
       : loopback
         ? '/'
         : `/s/${randomBytes(4).toString('hex')}/`
+  const encodedBasePath = encodeBasePath(resolvedBasePath)
   const trimmedBasePath = resolvedBasePath === '/' ? '' : resolvedBasePath.slice(0, -1)
 
   const handler = (req, res) => {
@@ -131,7 +146,7 @@ export function serveReplayDir(rootDir, { port, host = '127.0.0.1', open = false
     let reqPath
     if (resolvedBasePath !== '/') {
       if (decodedPath === trimmedBasePath) {
-        const location = rawQuery ? `${resolvedBasePath}?${rawQuery}` : resolvedBasePath
+        const location = rawQuery ? `${encodedBasePath}?${rawQuery}` : encodedBasePath
         res.writeHead(302, { Location: location })
         res.end()
         return
@@ -192,11 +207,10 @@ export function serveReplayDir(rootDir, { port, host = '127.0.0.1', open = false
       server.listen(currentPort, bindHost, () => {
         const addr = server.address()
         const actualPort = typeof addr === 'object' && addr ? addr.port : currentPort
-        const suffix = resolvedBasePath === '/' ? '' : resolvedBasePath
-        const url =
-          loopback || wildcard
-            ? `http://localhost:${actualPort}${suffix}`
-            : `http://${formatHostForUrl(bindHost)}:${actualPort}${suffix}`
+        const suffix = encodedBasePath === '/' ? '' : encodedBasePath
+        const url = usesLocalhostDisplayHost(bindHost)
+          ? `http://localhost:${actualPort}${suffix}`
+          : `http://${formatHostForUrl(bindHost)}:${actualPort}${suffix}`
         const networkUrls = loopback
           ? []
           : wildcard

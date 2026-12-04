@@ -141,6 +141,32 @@ test('serveReplayDir honors an explicit port on non-loopback hosts', async () =>
   }
 })
 
+test('serveReplayDir preserves explicit non-default loopback host and encodes Unicode basePath redirects', async () => {
+  const dir = createFixtureReplayDir()
+  const served = await serveReplayDir(dir, {
+    host: '::1',
+    port: 0,
+    basePath: '/分享/',
+    open: false,
+  })
+  try {
+    assert.equal(served.basePath, '/分享/')
+    assert.equal(served.url, `http://[::1]:${served.port}/%E5%88%86%E4%BA%AB/`)
+    assert.deepEqual(served.networkUrls, [])
+
+    const redirectRes = await fetch(`http://[::1]:${served.port}/%E5%88%86%E4%BA%AB?lang=zh`, { redirect: 'manual' })
+    assert.equal(redirectRes.status, 302)
+    assert.equal(redirectRes.headers.get('location'), '/%E5%88%86%E4%BA%AB/?lang=zh')
+
+    const htmlRes = await fetch(served.url)
+    assert.equal(htmlRes.status, 200)
+    assert.match(await htmlRes.text(), /Encore Replay/)
+  } finally {
+    served.server.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('CLI rejects conflicting --lan/--host/--no-serve flags and invalid ports', async () => {
   await assert.rejects(
     execFileAsync(process.execPath, [cliPath, '--lan', '--host', '127.0.0.1']),
@@ -168,6 +194,7 @@ test('CLI play --lan starts an ephemeral LAN server and warns when leak check hi
   const child = spawn(process.execPath, [cliPath, 'play', dir, '--lan', '--no-open'], {
     stdio: ['ignore', 'pipe', 'pipe'],
   })
+  const exited = new Promise(resolveExit => child.once('exit', resolveExit))
 
   try {
     let stdout = ''
@@ -208,8 +235,10 @@ test('CLI play --lan starts an ephemeral LAN server and warns when leak check hi
     assert.equal(replayRes.status, 200)
     assert.match(await replayRes.text(), /LAN Share Fixture/)
   } finally {
-    child.kill('SIGTERM')
-    await new Promise(resolveExit => child.once('exit', resolveExit))
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill('SIGTERM')
+    }
+    await exited
     rmSync(dir, { recursive: true, force: true })
   }
 })
