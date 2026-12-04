@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import readline from 'node:readline'
 import { parseArgs } from 'node:util'
 import { pickSession } from '../src/session-picker.mjs'
+import { isLoopbackHost } from '../src/server.mjs'
 import {
   buildReplay,
   rebuildReplayDir,
@@ -21,7 +22,7 @@ encore (@niracler/encore) — Replay an AI Agent session to see how it worked an
 Usage:
   encore                              Scan recent Codex, Claude Code, WorkBuddy & Antigravity sessions and pick one interactively
   encore <log.jsonl | dir> [options]  Build a replay from a raw log, or rebuild an existing replay directory
-  encore play <dir> [--port 4180]     Start local preview server for an existing replay directory
+  encore play <dir> [options]         Start preview server for an existing replay directory
 
 Options:
   -o, --out <dir>          Output directory (default: temporary directory)
@@ -39,8 +40,10 @@ Options:
       --list               List recent local sessions without interactive prompt
       --serve              Start local HTTP preview server after building
       --no-serve           Do not start local HTTP preview server
+      --lan                Share on your local network (binds 0.0.0.0 with a random port & ephemeral path)
+      --host <addr>        Bind preview server to a specific host/IP (default: 127.0.0.1)
       --no-open            Do not automatically open browser when serving
-  -p, --port <number>      Preview server port (default: 4180)
+  -p, --port <number>      Preview server port (default: 4180 locally, random with --lan/--host)
   -v, --version            Show version number
   -h, --help               Show this help message
 `.trim()
@@ -100,6 +103,33 @@ function displayPath(targetPath) {
   return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel) ? rel : targetPath
 }
 
+function printServerBanner(served, result) {
+  const shownSession = displayPath(result.sessionFile)
+  if (isLoopbackHost(served.host)) {
+    console.log(`\n🎬 Replay live at ${served.url} (Ctrl+C to stop)`)
+    console.log(`   Tip: Edit ${shownSession} and refresh the browser to see changes immediately.`)
+    return
+  }
+
+  console.log(`\n🎬 Replay live on LAN (Ctrl+C to stop)`)
+  if (!served.networkUrls.includes(served.url)) {
+    console.log(`   Local   : ${served.url}`)
+  }
+  if (served.networkUrls.length) {
+    served.networkUrls.forEach((netUrl, idx) => {
+      const label = idx === 0 ? 'Network : ' : '          '
+      console.log(`   ${label}${netUrl}`)
+    })
+  } else {
+    console.log(`   Network : (no external IPv4 address detected)`)
+  }
+  console.log(`   Guard   : Ephemeral path enabled (${served.basePath}; root / returns 404).`)
+  if (result.leaks?.length) {
+    console.log(`   ⚠️  Warning: Leak check flagged ${result.leaks.length} potential sensitive snippet(s) — review ${shownSession} before sharing the link.`)
+  }
+  console.log(`   Tip     : Edit ${shownSession} and refresh the browser to see changes immediately.`)
+}
+
 async function pickRecentSessionInteractive(lang) {
   const pageSize = 10
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -144,6 +174,8 @@ async function main() {
       clip: { type: 'string' },
       conversation: { type: 'string' },
       list: { type: 'boolean' },
+      lan: { type: 'boolean' },
+      host: { type: 'string' },
       port: { type: 'string', short: 'p' },
       force: { type: 'boolean' },
       version: { type: 'boolean', short: 'v' },
@@ -162,7 +194,24 @@ async function main() {
     return
   }
 
-  const port = values.port ? Number(values.port) : 4180
+  if (values.lan && values.host) {
+    throw new Error('Cannot combine --lan and --host. Use --lan to listen on all interfaces, or --host <addr> for a specific address.')
+  }
+  if ((values.lan || values.host) && hasNoServe) {
+    throw new Error('Cannot combine --lan or --host with --no-serve.')
+  }
+
+  let port
+  if (values.port !== undefined) {
+    if (!/^\d+$/.test(values.port)) {
+      throw new Error(`Invalid port: ${values.port}`)
+    }
+    port = Number(values.port)
+    if (!Number.isInteger(port) || port < 0 || port > 65535) {
+      throw new Error(`Invalid port: ${values.port}`)
+    }
+  }
+  const host = values.host || (values.lan ? '0.0.0.0' : '127.0.0.1')
 
   // Subcommand: `encore play <dir>` or `encore preview <dir>`
   if (positionals[0] === 'play' || positionals[0] === 'preview') {
@@ -174,9 +223,8 @@ async function main() {
       description: values.desc,
     }))
     printBuildReport(rebuilt)
-    const { url } = await serveReplayDir(rebuilt.dir, { port, open: !hasNoOpen })
-    console.log(`\n🎬 Replay live at ${url} (Ctrl+C to stop)`)
-    console.log(`   Tip: Edit ${displayPath(rebuilt.sessionFile)} and refresh the browser to see changes immediately.`)
+    const served = await serveReplayDir(rebuilt.dir, { port, host, open: !hasNoOpen })
+    printServerBanner(served, rebuilt)
     return
   }
 
@@ -229,11 +277,10 @@ async function main() {
 
   printBuildReport(result, { isTempDefault: !values.out })
 
-  const shouldServe = hasServe || (!hasNoServe && Boolean(process.stdin.isTTY && process.stdout.isTTY))
+  const shouldServe = hasServe || Boolean(values.lan || values.host) || (!hasNoServe && Boolean(process.stdin.isTTY && process.stdout.isTTY))
   if (shouldServe) {
-    const { url } = await serveReplayDir(result.dir, { port, open: !hasNoOpen })
-    console.log(`\n🎬 Replay live at ${url} (Ctrl+C to stop)`)
-    console.log(`   Tip: Edit ${displayPath(result.sessionFile)} and refresh the browser to see changes immediately.`)
+    const served = await serveReplayDir(result.dir, { port, host, open: !hasNoOpen })
+    printServerBanner(served, result)
   }
 }
 
