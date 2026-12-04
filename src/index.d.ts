@@ -240,8 +240,15 @@ export function writePlayerAssets(
 
 export function serveReplayDir(
   dir: string,
-  options?: { port?: number; open?: boolean }
-): Promise<{ server: import('node:http').Server; port: number; url: string }>
+  options?: { port?: number; host?: string; open?: boolean; basePath?: string }
+): Promise<{
+  server: import('node:http').Server
+  port: number
+  host: string
+  basePath: string
+  url: string
+  networkUrls: string[]
+}>
 export function openBrowser(url: string): void
 
 export function resolveLang(lang?: string): PlayerLang

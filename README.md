@@ -15,7 +15,7 @@
 npx @niracler/encore@latest
 ```
 
-Requires Node.js 20.10+. Pick a local session interactively, or pass a log file directly (such as Claude.ai `conversations.json`). Add `-o ./my-replay` to save outside the temporary directory.
+Requires Node.js 20.10+. Pick a local session interactively, or pass a log file directly (such as Claude.ai `conversations.json`). Add `-o ./my-replay` to save outside the temporary directory, or `--lan` to share over your local network with a random port and ephemeral link.
 
 ## Supported agents
 
