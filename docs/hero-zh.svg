@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 144" width="100%" role="img" aria-labelledby="title">
-  <title id="title">Encore · 把 AI Agent 会话做成可分享的交互式回放。</title>
+  <title id="title">Encore · 把 AI Agent 会话导出成可分享的网页回放。</title>
   <defs>
     <linearGradient id="shimmerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
@@ -38,8 +38,8 @@
   <text x="186" y="45" class="word-ipa">/ˈɑːŋkɔːr/</text>
 
   <!-- Core Value Proposition -->
-  <text x="4" y="88" class="headline">把 AI Agent 会话做成可分享的交互式回放。</text>
-  <text x="4" y="116" class="subline">看清对话过程、上下文变化和交付成果，不用录屏，也不用贴满屏截图。</text>
+  <text x="4" y="88" class="headline">把 AI Agent 会话导出成可分享的网页回放。</text>
+  <text x="4" y="116" class="subline">看清对话过程、上下文变化和交付成果，不用录屏，也不用拼长截图。</text>
 
   <!-- Minimal 7-Segment Shimmer Rule -->
   <rect x="0" y="136" width="1200" height="4" rx="2" class="bar-track" />

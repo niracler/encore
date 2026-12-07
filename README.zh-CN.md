@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/hero-zh.svg" alt="Encore · 把 AI Agent 会话做成可分享的交互式回放。" width="100%">
+  <img src="./docs/hero-zh.svg" alt="Encore · 把 AI Agent 会话导出成可分享的网页回放。" width="100%">
 </p>
 
 <p align="center">
@@ -10,13 +10,13 @@
 ## 快速开始
 
 ```bash
-# 交互式选择本地会话，在浏览器中打开回放
+# 选择本地会话，并在浏览器中打开回放
 npx @niracler/encore@latest
 
-# 保存为可独立分享的回放目录（也可直接传入 Claude.ai 的 conversations.json）
+# 将回放保存到指定目录（也可直接传入日志文件，如 Claude.ai 的 conversations.json）
 npx @niracler/encore@latest -o ./my-replay
 
-# 在局域网内分享给朋友查看
+# 在局域网内临时分享回放
 npx @niracler/encore@latest --lan
 ```
 
@@ -26,7 +26,7 @@ npx @niracler/encore@latest --lan
 
 ## 支持的 Agent
 
-支持 **Codex**、**Claude Code**、**Antigravity（App / CLI）**、**WorkBuddy** 和 **Claude.ai**。所有 Agent 均可回放完整对话与工具调用；其中 Codex、Claude Code 和 Antigravity 额外支持实时上下文监控与压缩追踪。
+支持 **Codex**、**Claude Code**、**Antigravity（App / CLI）**、**WorkBuddy** 和 **Claude.ai**。所有 Agent 均可回放完整对话与工具调用；其中 Codex、Claude Code 和 Antigravity 还会同步展示每一步的上下文占用与压缩节点。
 
 <details>
 <summary>查看各 Agent 支持细节</summary>
@@ -41,7 +41,7 @@ npx @niracler/encore@latest --lan
 | Claude.ai | — | — | — | — | — | — | — |
 <!-- adapter-matrix:end -->
 
-`—` 表示该工具的原始导出日志不包含对应字段。
+`—` 表示对应 Agent 的原始日志不包含这项记录。
 
 </details>
 
@@ -63,9 +63,9 @@ npx skills add niracler/encore -g
 <details>
 <summary>怎样重新打开、托管或嵌入已保存的回放？</summary>
 
-- **本地重开：** 运行 `npx @niracler/encore@latest play ./my-replay`（直接双击 `index.html` 时浏览器可能拦截读取 `session.json`）。
-- **删除原始日志：** 可以删除；保留整个回放目录即可（已收录附件都在目录内，外部链接仍依赖原地址）。
-- **静态托管或嵌入网页：** 上传整个回放目录即可独立访问；嵌入已有页面只需引入目录中的三行代码：
+- **重新打开**：运行 `npx @niracler/encore@latest play ./my-replay`（直接双击 `index.html` 时，浏览器可能会拦截对 `session.json` 的读取）。
+- **删除原始日志**：可以删除；保留整个回放目录即可（已收录的附件都在目录内，外部链接仍依赖原地址）。
+- **静态托管或嵌入网页**：上传整个回放目录即可独立访问；嵌入已有页面只需引入目录中的三行代码：
 
 ```html
 <link rel="stylesheet" href="./my-replay/encore-player.css">
@@ -80,8 +80,8 @@ npx skills add niracler/encore -g
 <details>
 <summary>附件状态标签和 Token 数值代表什么？</summary>
 
-- **附件状态：** 「已核对版本」表示校验值与会话记录一致；「导出时的副本」表示找到文件但无法确认与会话当时一致；「原文件缺失」或「未收录」表示文件找不到或不在允许目录内（可用 `--asset-root` 指定收集目录）。
-- **Token 数值：** 用于观察上下文增长与压缩，不用于核对账单。日志有实测总量时以记录值为锚点；缺少用量记录时直接标为未知，不编造数值。
+- **附件状态**：提示「已核对为会话当时的版本」表示校验值一致；提示「已收录导出时的版本」表示从磁盘找到了文件，但无法确认与当时一致（或校验值已变化）；提示「未找到原文件」或「未收录」表示原文件缺失或不在资产根目录内（可用 `--asset-root` 补充目录）。
+- **Token 数值**：用于观察上下文增长与压缩，不用于核对账单。日志记有实测总量时按记录值展示，分类占比按内容长度估算；缺少用量或窗口上限记录时直接标为未知，不编造默认值。
 
 </details>
 

@@ -12,7 +12,7 @@ const copy = {
   },
   zh: {
     japanTrip: '日本游记地图回放', japanMeta: '完整会话 · 两份有声成片',
-    tagline: '把 AI Agent 会话做成可分享的交互式回放。',
+    tagline: '把 AI Agent 会话导出成可分享的网页回放。',
     command: '快速开始命令', copyCommand: '复制命令', copy: '复制',
     copied: '已复制', copyFailed: '复制失败', cases: '案例回放',
     first: '《AI 七十年》首版', firstMeta: '从构思到第一支预览片',
