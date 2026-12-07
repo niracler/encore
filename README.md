@@ -7,15 +7,19 @@
   <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
-[![Course poster replay with the conversation, a sketch and the context at that step](./docs/preview-en.webp)](https://encore.niracler.com/?lang=en)
-
-## Replay your own session
+## Quick Start
 
 ```bash
+# Pick a local session interactively and open the replay in your browser (http://localhost:4180)
 npx @niracler/encore@latest
+
+# Export a specific log file (e.g. Claude.ai conversations.json) and keep the replay folder
+npx @niracler/encore@latest ./conversations.json -o ./my-replay
 ```
 
-Requires Node.js 20.10+. Pick a local session interactively, or pass a log file directly (such as Claude.ai `conversations.json`). Add `-o ./my-replay` to save outside the temporary directory, or `--lan` to share over your local network with a random port and ephemeral link.
+Requires Node.js 20.10+ — no global install needed. Default output goes to a temporary directory; add `--lan` to share over your local network with a random port and ephemeral link.
+
+[![Course poster replay with the conversation, a sketch and the context at that step](./docs/preview-en.webp)](https://encore.niracler.com/?lang=en)
 
 ## Supported agents
 

@@ -27,7 +27,7 @@ if (existsSync(demosSrcDir)) {
   cpSync(demosSrcDir, demosOutDir, { recursive: true })
 }
 
-for (const img of ['preview-zh.webp', 'preview-en.webp']) {
+for (const img of ['preview-zh.webp', 'preview-en.webp', 'social-preview.png']) {
   const srcImg = join(repoRoot, 'docs', img)
   if (existsSync(srcImg)) {
     copyFileSync(srcImg, join(outDir, img))
@@ -46,13 +46,16 @@ const html = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Encore — Bring Your AI Agent Sessions Back on Stage</title>
-  <meta name="description" content="Like asciinema, but for AI Agents (Codex, Claude Code, Claude, WorkBuddy). Replay conversations, live Context Window growth, compactions, and visual milestones.">
+  <meta name="description" content="Like asciinema, but for AI Agents (Codex, Claude Code, Antigravity, WorkBuddy, Claude.ai). Replay conversations, live Context Window growth, compactions, and visual milestones.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://encore.niracler.com/">
   <meta property="og:title" content="Encore — Bring Your AI Agent Sessions Back on Stage">
-  <meta property="og:description" content="Turn raw Codex, Claude Code, Claude.ai, and WorkBuddy transcripts into interactive web replays with a live Context Window inspector.">
-  <meta property="og:image" content="https://encore.niracler.com/preview-en.webp">
+  <meta property="og:description" content="Turn raw Codex, Claude Code, Antigravity, WorkBuddy, and Claude.ai transcripts into interactive web replays with a live Context Window inspector.">
+  <meta property="og:image" content="https://encore.niracler.com/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://encore.niracler.com/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='ui-monospace,SFMono-Regular,Menlo,monospace' font-size='18' font-weight='700' fill='%23fb8f68'%3EE%3C/text%3E%3C/svg%3E">
   <script>
     const oldUrl = new URL(location.href)

@@ -7,15 +7,19 @@
   <a href="./README.md">English</a>
 </p>
 
-[![课程海报设计回放：左侧是对话和草图，右侧是当时的上下文](./docs/preview-zh.webp)](https://encore.niracler.com/?lang=zh)
-
-## 回看自己的会话
+## 快速开始
 
 ```bash
+# 交互式选择本地会话，并在浏览器中打开回放（http://localhost:4180）
 npx @niracler/encore@latest
+
+# 指定日志文件（如 Claude.ai 的 conversations.json）并保留输出目录
+npx @niracler/encore@latest ./conversations.json -o ./my-replay
 ```
 
-需要 Node.js 20.10+。直接选择本地会话，或传入日志文件路径（如 Claude.ai 的 `conversations.json`）。加上 `-o ./my-replay` 可将回放保留到指定目录（默认写入临时目录），加上 `--lan` 可通过随机端口和临时路径在局域网内分享给朋友访问。
+需要 Node.js 20.10+，无需全局安装；默认写入临时目录，加上 `--lan` 可通过随机端口和临时路径在局域网内分享给朋友访问。
+
+[![课程海报设计回放：左侧是对话和草图，右侧是当时的上下文](./docs/preview-zh.webp)](https://encore.niracler.com/?lang=zh)
 
 ## 支持的 Agent
 
