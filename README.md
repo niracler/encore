@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/hero-en.svg" alt="Encore · Replay an AI Agent session to see how it worked and what it delivered." width="100%">
+  <img src="./docs/hero-en.svg" alt="Encore · Turn AI agent sessions into shareable interactive replays." width="100%">
 </p>
 
 <p align="center">
@@ -10,18 +10,26 @@
 ## Quick Start
 
 ```bash
-# Pick a local session interactively and open the replay in your browser (http://localhost:4180)
+# Pick a local session and open the replay in your browser
 npx @niracler/encore@latest
 
-# Export a specific log file (e.g. Claude.ai conversations.json) and keep the replay folder
-npx @niracler/encore@latest ./conversations.json -o ./my-replay
+# Save a portable replay folder (or pass a log file like Claude.ai conversations.json)
+npx @niracler/encore@latest -o ./my-replay
+
+# Share the replay on your local network
+npx @niracler/encore@latest --lan
 ```
 
-Requires Node.js 20.10+ — no global install needed. Default output goes to a temporary directory; add `--lan` to share over your local network with a random port and ephemeral link.
+Requires Node.js 20.10+. Runs locally — nothing is uploaded.
 
 [![Course poster replay with the conversation, a sketch and the context at that step](./docs/preview-en.webp)](https://encore.niracler.com/?lang=en)
 
 ## Supported agents
+
+Works with **Codex**, **Claude Code**, **Antigravity (App / CLI)**, **WorkBuddy**, and **Claude.ai**. Every agent replays full conversations and tool calls; Codex, Claude Code, and Antigravity also include live context-window metrics and compaction tracking.
+
+<details>
+<summary>Compare per-agent details</summary>
 
 <!-- adapter-matrix:start -->
 | Agent | Opening context | Token & 7-color bar | Compaction | Sub-agent reports | Markdown drafts | Media frames | Memory redaction |
@@ -33,26 +41,18 @@ Requires Node.js 20.10+ — no global install needed. Default output goes to a t
 | Claude.ai | — | — | — | — | — | — | — |
 <!-- adapter-matrix:end -->
 
-`—` means the source log format does not record that signal. Verified on every commit by [`test/adapter-conformance.test.mjs`](./test/adapter-conformance.test.mjs).
+`—` means the source log format does not record that signal.
 
-## How it works
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-en-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/architecture-en-light.webp">
-    <img src="./docs/architecture-en-light.webp" alt="Encore architecture: from raw Agent logs and referenced local files in Asset Roots, through automatic CLI export and optional pre-publish Curation, to a portable Replay and standalone Player" width="100%">
-  </picture>
-</p>
+</details>
 
 ## FAQ
 
 <details>
 <summary>Does Encore upload my logs? What should I check before sharing?</summary>
 
-Export runs locally. Encore redacts common secrets, email addresses and local paths in `session.json`. Before publishing, review the conversation, screenshots and attachments for details such as internal project names or business figures. PDFs, spreadsheets and other attachments are copied as they are.
+No — export runs locally. Encore redacts common secrets, emails, and home paths in `session.json`, but review conversation text, screenshots, and copied attachments (PDFs, spreadsheets) for internal project names or figures before publishing.
 
-To pick screenshots, trim the conversation or write an introduction, install the [Encore skill](./skills/encore/SKILL.md) and ask your agent to prepare your latest session for sharing.
+To curate frames, trim off-topic turns, or write an opening guide, install the [Encore skill](./skills/encore/SKILL.md) and ask your agent to prepare your latest session for sharing:
 
 ```bash
 npx skills add niracler/encore -g
@@ -61,29 +61,11 @@ npx skills add niracler/encore -g
 </details>
 
 <details>
-<summary>How do I reopen a saved replay?</summary>
+<summary>How do I reopen or share a saved replay?</summary>
 
-If you saved it with `-o ./my-replay`, run:
-
-```bash
-npx @niracler/encore@latest play ./my-replay
-```
-
-This starts a local preview server. Opening `index.html` directly can cause the browser to block access to `session.json`.
-
-</details>
-
-<details>
-<summary>Can I delete the original log after exporting?</summary>
-
-Yes. Keep the entire replay directory, which includes the collected attachments. External links still depend on their original hosts.
-
-</details>
-
-<details>
-<summary>How do I embed a replay on my site?</summary>
-
-Upload the entire replay directory to a static host to give it its own URL. To embed it in an existing page, point these three lines at your replay directory:
+- **Reopen locally:** run `npx @niracler/encore@latest play ./my-replay` (opening `index.html` directly can block reading `session.json`).
+- **Delete the original log:** safe to do — keep the whole replay folder, which includes collected attachments (external URLs still depend on their hosts).
+- **Host or embed on your site:** upload the replay folder to any static host, or embed it in an existing page with three lines:
 
 ```html
 <link rel="stylesheet" href="./my-replay/encore-player.css">
@@ -91,21 +73,28 @@ Upload the entire replay directory to a static host to give it its own URL. To e
 <script src="./my-replay/encore-player.js" defer></script>
 ```
 
-To customize the replay data, see the [JSON Schema](./schema/session.schema.json) and [TypeScript types](./src/index.d.ts).
+For custom data, see the [JSON Schema](./schema/session.schema.json) and [TypeScript types](./src/index.d.ts).
 
 </details>
 
 <details>
-<summary>What do the attachment labels mean?</summary>
+<summary>What do attachment labels and token numbers mean?</summary>
 
-A verified file matches the SHA-256 checksum recorded in the log. An export-time copy was found on disk, but its contents could not be verified against the session. A missing or excluded file could not be found or was outside the allowed directories. Use `--asset-root` to specify a directory to collect files from.
+- **Attachment labels:** **Verified** matches the checksum recorded in the log; **Export-time copy** was found on disk but could not be verified against the session; **Missing / excluded** could not be found or sat outside allowed folders (use `--asset-root` to include another directory).
+- **Token counts:** Built to spot context growth and compaction, not to reconcile billing. Recorded totals are used when available; logs without usage data show as unknown instead of guessing.
 
 </details>
 
 <details>
-<summary>Can I use the context token counts to check my bill?</summary>
+<summary>How does Encore work under the hood?</summary>
 
-The counts show how context grows and compacts during a session. Encore anchors to recorded token totals where available and estimates per-category breakdowns from content length. Unmetered logs without recorded totals or window limits are labeled as unknown rather than fabricated.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-en-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/architecture-en-light.webp">
+    <img src="./docs/architecture-en-light.webp" alt="Encore architecture: from raw Agent logs and referenced local files in Asset Roots, through automatic CLI export and optional pre-publish Curation, to a portable Replay and standalone Player" width="100%">
+  </picture>
+</p>
 
 </details>
 

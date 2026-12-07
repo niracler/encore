@@ -45,12 +45,12 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Encore — Bring Your AI Agent Sessions Back on Stage</title>
-  <meta name="description" content="Like asciinema, but for AI Agents (Codex, Claude Code, Antigravity, WorkBuddy, Claude.ai). Replay conversations, live Context Window growth, compactions, and visual milestones.">
+  <title>Encore — Shareable Interactive Replays for AI Agent Sessions</title>
+  <meta name="description" content="Turn AI agent sessions (Codex, Claude Code, Antigravity, WorkBuddy, Claude.ai) into shareable interactive replays with a live context inspector.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://encore.niracler.com/">
-  <meta property="og:title" content="Encore — Bring Your AI Agent Sessions Back on Stage">
-  <meta property="og:description" content="Turn raw Codex, Claude Code, Antigravity, WorkBuddy, and Claude.ai transcripts into interactive web replays with a live Context Window inspector.">
+  <meta property="og:title" content="Encore — Shareable Interactive Replays for AI Agent Sessions">
+  <meta property="og:description" content="See how an AI agent worked, how context grew, and what it delivered — without screen recordings or screenshot walls.">
   <meta property="og:image" content="https://encore.niracler.com/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -245,7 +245,7 @@ const html = `<!doctype html>
         <div class="showcase-title-row">
           <a class="showcase-logo" href="https://github.com/niracler/encore" target="_blank" rel="noopener">ENCORE</a>
           <span class="showcase-version">v${pkg.version}</span>
-          <p class="showcase-tagline" data-text="tagline">Bring your AI agent sessions back on stage — like asciinema, for AI Agents.</p>
+          <p class="showcase-tagline" data-text="tagline">Turn AI agent sessions into shareable interactive replays.</p>
         </div>
       </div>
       <div class="showcase-actions">
