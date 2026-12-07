@@ -27,7 +27,7 @@ if (existsSync(demosSrcDir)) {
   cpSync(demosSrcDir, demosOutDir, { recursive: true })
 }
 
-for (const img of ['preview-zh.webp', 'preview-en.webp']) {
+for (const img of ['preview-zh.webp', 'preview-en.webp', 'social-preview.png']) {
   const srcImg = join(repoRoot, 'docs', img)
   if (existsSync(srcImg)) {
     copyFileSync(srcImg, join(outDir, img))
@@ -45,14 +45,17 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Encore — Bring Your AI Agent Sessions Back on Stage</title>
-  <meta name="description" content="Like asciinema, but for AI Agents (Codex, Claude Code, Claude, WorkBuddy). Replay conversations, live Context Window growth, compactions, and visual milestones.">
+  <title>Encore — Shareable Interactive Replays for AI Agent Sessions</title>
+  <meta name="description" content="Turn AI agent sessions (Codex, Claude Code, Antigravity, WorkBuddy, Claude.ai) into shareable interactive replays with a live context inspector.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://encore.niracler.com/">
-  <meta property="og:title" content="Encore — Bring Your AI Agent Sessions Back on Stage">
-  <meta property="og:description" content="Turn raw Codex, Claude Code, Claude.ai, and WorkBuddy transcripts into interactive web replays with a live Context Window inspector.">
-  <meta property="og:image" content="https://encore.niracler.com/preview-en.webp">
+  <meta property="og:title" content="Encore — Shareable Interactive Replays for AI Agent Sessions">
+  <meta property="og:description" content="See how an AI agent worked, how context grew, and what it delivered — without screen recordings or screenshot walls.">
+  <meta property="og:image" content="https://encore.niracler.com/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://encore.niracler.com/social-preview.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='ui-monospace,SFMono-Regular,Menlo,monospace' font-size='18' font-weight='700' fill='%23fb8f68'%3EE%3C/text%3E%3C/svg%3E">
   <script>
     const oldUrl = new URL(location.href)
@@ -242,7 +245,7 @@ const html = `<!doctype html>
         <div class="showcase-title-row">
           <a class="showcase-logo" href="https://github.com/niracler/encore" target="_blank" rel="noopener">ENCORE</a>
           <span class="showcase-version">v${pkg.version}</span>
-          <p class="showcase-tagline" data-text="tagline">Bring your AI agent sessions back on stage — like asciinema, for AI Agents.</p>
+          <p class="showcase-tagline" data-text="tagline">Turn AI agent sessions into shareable interactive replays.</p>
         </div>
       </div>
       <div class="showcase-actions">
