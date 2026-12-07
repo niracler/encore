@@ -45,6 +45,16 @@ Works with **Codex**, **Claude Code**, **Antigravity (App / CLI)**, **WorkBuddy*
 
 </details>
 
+## How it works
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-en-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/architecture-en-light.webp">
+    <img src="./docs/architecture-en-light.webp" alt="Encore pipeline: from raw Agent logs (Codex, Claude Code, Antigravity, WorkBuddy, Claude.ai) and referenced local files in Asset Roots, through local CLI export and optional pre-publish Curation, to a self-contained Replay for local/LAN preview or static web embedding" width="100%">
+  </picture>
+</p>
+
 ## FAQ
 
 <details>
@@ -82,19 +92,6 @@ For custom data, see the [JSON Schema](./schema/session.schema.json) and [TypeSc
 
 - **Attachment labels:** **Verified** matches the checksum recorded in the log; **Export-time copy** was found on disk but could not be verified against the session; **Missing / excluded** could not be found or sat outside allowed folders (use `--asset-root` to include another directory).
 - **Token counts:** Built to spot context growth and compaction, not to reconcile billing. Recorded totals are used when available; logs without usage data show as unknown instead of guessing.
-
-</details>
-
-<details>
-<summary>How does Encore work under the hood?</summary>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-en-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/architecture-en-light.webp">
-    <img src="./docs/architecture-en-light.webp" alt="Encore architecture: from raw Agent logs and referenced local files in Asset Roots, through automatic CLI export and optional pre-publish Curation, to a portable Replay and standalone Player" width="100%">
-  </picture>
-</p>
 
 </details>
 

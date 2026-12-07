@@ -45,6 +45,16 @@ npx @niracler/encore@latest --lan
 
 </details>
 
+## 工作原理
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-zh-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/architecture-zh-light.webp">
+    <img src="./docs/architecture-zh-light.webp" alt="Encore 处理流水线：从 Codex、Claude Code、Antigravity、WorkBuddy、Claude.ai 原始日志与资产根目录本地文件，经 CLI 本地自动导出与可选发布前整理，生成支持本地与局域网预览或静态网页嵌入的独立回放目录" width="100%">
+  </picture>
+</p>
+
 ## 常见问题
 
 <details>
@@ -82,19 +92,6 @@ npx skills add niracler/encore -g
 
 - **附件状态**：提示「已核对为会话当时的版本」表示校验值一致；提示「已收录导出时的版本」表示从磁盘找到了文件，但无法确认与当时一致（或校验值已变化）；提示「未找到原文件」或「未收录」表示原文件缺失或不在资产根目录内（可用 `--asset-root` 补充目录）。
 - **Token 数值**：用于观察上下文增长与压缩，不用于核对账单。日志记有实测总量时按记录值展示，分类占比按内容长度估算；缺少用量或窗口上限记录时直接标为未知，不编造默认值。
-
-</details>
-
-<details>
-<summary>Encore 的内部处理流程是什么？</summary>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/architecture-zh-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="./docs/architecture-zh-light.webp">
-    <img src="./docs/architecture-zh-light.webp" alt="Encore 处理架构：从原始 Agent 日志与资产根目录内的本地文件，经 CLI 自动导出与可选的发布前整理，生成可独立托管的回放目录与零依赖播放器" width="100%">
-  </picture>
-</p>
 
 </details>
 
