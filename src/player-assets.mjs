@@ -17,6 +17,7 @@ export function sessionHasMermaid(session) {
     (typeof item?.text === 'string' && mermaidFencePattern.test(item.text))
     || (typeof item?.input === 'string' && mermaidFencePattern.test(item.input))
     || (typeof item?.output === 'string' && mermaidFencePattern.test(item.output))
+    || (item?.type === 'compact' && typeof item?.summary === 'string' && mermaidFencePattern.test(item.summary))
   ))
 }
 

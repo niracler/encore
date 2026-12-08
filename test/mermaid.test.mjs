@@ -52,7 +52,7 @@ test('renderMarkdown wraps non-empty mermaid fences with fallback pre/code and l
 
   const blocks = html.match(/data-mermaid-block/g) || []
   assert.equal(blocks.length, 1, 'only non-empty top-level mermaid fence should be marked')
-  assert.match(html, /<div class="encore-mermaid" data-mermaid-block><pre><code class="language-Mermaid">flowchart LR\n  A\[&quot;&lt;script&gt;&quot;\] --&gt; B<\/code><\/pre><\/div>/)
+  assert.match(html, /<div class="encore-mermaid" data-mermaid-block><pre><code class="language-mermaid">flowchart LR\n  A\[&quot;&lt;script&gt;&quot;\] --&gt; B<\/code><\/pre><\/div>/)
   assert.doesNotMatch(html, /<script>/)
   assert.match(html, /<pre><code class="language-markdown">```mermaid\nflowchart TD\n  X --&gt; Y\n```<\/code><\/pre>/)
 })
@@ -89,6 +89,12 @@ test('sessionHasMermaid detects mermaid fences in replies, plans, and apply_patc
       type: 'tool',
       name: 'subagent',
       output: '结论：\n> ```mermaid\n> graph TD\n> A-->B\n> ```',
+    }],
+  }), true)
+  assert.equal(sessionHasMermaid({
+    items: [{
+      type: 'compact',
+      summary: '交接摘要：\n\n```Mermaid\nflowchart LR\nA-->B\n```',
     }],
   }), true)
 })

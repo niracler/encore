@@ -226,7 +226,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
 
   function mountMermaidBlock(blockEl, peleLib) {
     if (destroyed || !canMountMermaidBlock(blockEl)) return false
-    const codeEl = blockEl.querySelector('code.language-mermaid')
+    const codeEl = blockEl.querySelector('pre > code, code')
     const source = codeEl?.textContent || ''
     if (!source.trim()) return false
     const aiBody = blockEl.closest('.session-ai-body')
