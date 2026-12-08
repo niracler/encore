@@ -1,6 +1,6 @@
 {
   "name": "@niracler/encore",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Turn AI agent sessions (Codex, Claude Code, Antigravity, WorkBuddy, Claude.ai) into shareable interactive replays with a live context inspector.",
   "type": "module",
   "types": "./src/index.d.ts",
