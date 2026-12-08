@@ -1,11 +1,28 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { escapeHtml } from './markdown.mjs'
 
+const require = createRequire(import.meta.url)
 const srcDir = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(srcDir, '..')
 const playerDir = join(repoRoot, 'player')
+const mermaidFencePattern = /^[ \t>+]*`{3,}[ \t]*mermaid(?:\s|$)/im
+
+export function sessionHasMermaid(session) {
+  const items = session?.items
+  if (!Array.isArray(items)) return false
+  return items.some(item => (
+    (typeof item?.text === 'string' && mermaidFencePattern.test(item.text))
+    || (typeof item?.input === 'string' && mermaidFencePattern.test(item.input))
+    || (typeof item?.output === 'string' && mermaidFencePattern.test(item.output))
+  ))
+}
+
+export function resolveMermaidAssetPath() {
+  return require.resolve('pele/global')
+}
 
 function stripModuleSyntax(code) {
   return code
@@ -78,16 +95,25 @@ export function renderIndexHtml({ title = 'Agent Session Replay', lang = 'auto',
 `
 }
 
-export function writePlayerAssets(targetDir, { title, lang = 'auto', sessionSrc = './session.json' } = {}) {
+export function writePlayerAssets(targetDir, { title, lang = 'auto', sessionSrc = './session.json', mermaid = false } = {}) {
   mkdirSync(targetDir, { recursive: true })
   const bundle = buildStandalonePlayerJs({ write: false })
   writeFileSync(join(targetDir, 'encore-player.js'), bundle, 'utf8')
   copyFileSync(join(playerDir, 'encore-player.css'), join(targetDir, 'encore-player.css'))
+  const mermaidDest = join(targetDir, 'encore-mermaid.js')
+  let mermaidJs
+  if (mermaid) {
+    copyFileSync(resolveMermaidAssetPath(), mermaidDest)
+    mermaidJs = mermaidDest
+  } else {
+    rmSync(mermaidDest, { force: true })
+  }
   const html = renderIndexHtml({ title, lang, sessionSrc })
   writeFileSync(join(targetDir, 'index.html'), html, 'utf8')
   return {
     indexHtml: join(targetDir, 'index.html'),
     playerJs: join(targetDir, 'encore-player.js'),
     playerCss: join(targetDir, 'encore-player.css'),
+    ...(mermaidJs ? { mermaidJs } : {}),
   }
 }

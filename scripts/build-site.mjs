@@ -1,7 +1,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildStandalonePlayerJs } from '../src/player-assets.mjs'
+import { buildStandalonePlayerJs, resolveMermaidAssetPath } from '../src/player-assets.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(__dirname, '..')
@@ -15,6 +15,7 @@ mkdirSync(join(outDir, 'schema'), { recursive: true })
 const playerJs = buildStandalonePlayerJs({ write: true })
 writeFileSync(join(outDir, 'encore-player.js'), playerJs, 'utf8')
 copyFileSync(join(repoRoot, 'player', 'encore-player.css'), join(outDir, 'encore-player.css'))
+copyFileSync(resolveMermaidAssetPath(), join(outDir, 'encore-mermaid.js'))
 copyFileSync(join(siteSrcDir, 'CNAME'), join(outDir, 'CNAME'))
 rmSync(join(outDir, 'session.json'), { force: true })
 copyFileSync(join(siteSrcDir, 'showcase.js'), join(outDir, 'showcase.js'))

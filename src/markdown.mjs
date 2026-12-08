@@ -89,7 +89,13 @@ export function renderMarkdown(source) {
         codeLines.push(codeLine)
       }
       const cls = lang ? ` class="language-${escapeHtml(lang)}"` : ''
-      out.push(`<pre><code${cls}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+      const codeText = codeLines.join('\n')
+      const pre = `<pre><code${cls}>${escapeHtml(codeText)}</code></pre>`
+      if (lang.toLowerCase() === 'mermaid' && codeText.trim()) {
+        out.push(`<div class="encore-mermaid" data-mermaid-block>${pre}</div>`)
+      } else {
+        out.push(pre)
+      }
       continue
     }
 

@@ -130,6 +130,7 @@ export interface BuildReplayResult {
     indexHtml: string
     playerJs: string
     playerCss: string
+    mermaidJs?: string
   }
 }
 
@@ -222,21 +223,23 @@ export function attachPlayerController(
   options?: {
     lang?: PlayerLang
     initialStep?: number
+    mermaidSrc?: string
     onToggleLang?: (nextLang: PlayerLang, curStep: number) => void
   }
 ): Record<string, any> | null
 export function createEncorePlayer(
   target: string | HTMLElement,
   sourceOrSession?: string | EncoreSession,
-  options?: { baseUrl?: string; lang?: PlayerLang | 'auto'; initialStep?: number; backHref?: string; backLabel?: string; showLangToggle?: boolean }
+  options?: { baseUrl?: string; lang?: PlayerLang | 'auto'; initialStep?: number; mermaidSrc?: string; backHref?: string; backLabel?: string; showLangToggle?: boolean }
 ): Promise<{ setLang: (nextLang: PlayerLang) => void; getController: () => Record<string, any> | null }>
 
 export function buildStandalonePlayerJs(options?: { write?: boolean }): string
 export function renderIndexHtml(options?: { title?: string; lang?: string; sessionSrc?: string }): string
+export function sessionHasMermaid(session: Partial<EncoreSession>): boolean
 export function writePlayerAssets(
   targetDir: string,
-  options?: { title?: string; lang?: string; sessionSrc?: string }
-): { indexHtml: string; playerJs: string; playerCss: string }
+  options?: { title?: string; lang?: string; sessionSrc?: string; mermaid?: boolean }
+): { indexHtml: string; playerJs: string; playerCss: string; mermaidJs?: string }
 
 export function serveReplayDir(
   dir: string,

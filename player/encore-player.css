@@ -613,6 +613,56 @@ html.js-session .session-log:not(.is-staged) > * {
 .session-bubble code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em; padding: 1px 4px; border-radius: 4px; background: rgba(15, 23, 42, 0.05); }
 .session-bubble pre { padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; overflow-x: auto; font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .session-bubble pre code { padding: 0; background: transparent; }
+.encore-mermaid { margin-top: 10px; }
+.encore-mermaid > pre { margin: 0; }
+.session-lightbox-doc .encore-mermaid { margin: 0 0 12px; }
+.encore-mermaid.is-rendered {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  --pele-bg: #ffffff;
+  --pele-fg: #111827;
+  --pele-fg-on-light: #111827;
+  --pele-fg-on-dark: #ffffff;
+  --pele-muted: #64748b;
+  --pele-line: #475569;
+  --pele-surface: #f8fafc;
+  --pele-surface-alt: #f1f5f9;
+  --pele-border: #cbd5e1;
+  --pele-accent: #2563eb;
+  --pele-critical: #dc2626;
+  --pele-error: #dc2626;
+  --pele-font: var(--site-font-body);
+  --pele-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pele-radius: 6px;
+  --pele-series-1: #3b82f6;
+  --pele-series-2: #f97316;
+  --pele-series-3: #14b8a6;
+  --pele-series-4: #a855f7;
+  --pele-series-5: #f59e0b;
+  --pele-series-6: #22c55e;
+  --pele-series-7: #6366f1;
+  --pele-series-8: #64748b;
+}
+.encore-mermaid-stage {
+  position: relative;
+  width: 100%;
+  padding: 14px 16px;
+  line-height: 0;
+}
+.encore-mermaid-stage > svg.pele {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+.encore-mermaid-stage .pele-zoom {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+}
+.encore-mermaid-stage .pele-zoom button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
 .session-bubble table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .session-bubble th, .session-bubble td { padding: 4px 12px 4px 0; overflow-wrap: normal; text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; border-bottom: 1px solid #f1f5f9; }
 .session-who { display: block; margin-bottom: 2px; color: var(--site-muted); font: 12px/1.6 var(--site-font-body); }
