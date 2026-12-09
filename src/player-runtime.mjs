@@ -330,6 +330,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
       resumeFollow() {
         userPausedFollow = false
       },
+      isUserPaused: () => userPausedFollow,
       scrollTo(nextTop, instant = false) {
         if (!chatScroll) return
         const maxScroll = Math.max(0, chatScroll.scrollHeight - chatScroll.clientHeight)
@@ -1058,7 +1059,12 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
         leadSpan.remove()
         unmountMermaidIn(body)
         body.innerHTML = fullHtml
-        mountMermaidIn(body, { onMounted: () => camera.followBottom() })
+        const entryStep = Number(headEntry.dataset.step)
+        mountMermaidIn(body, {
+          onMounted: () => {
+            if (playHead === entryStep) camera.followBottom()
+          },
+        })
         camera.followBottom()
         if (onDone) onDone()
       }
@@ -1240,6 +1246,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
     const isNewHead = playHead !== animatedHead
     if (isNewHead) animatedHead = playHead
     const headEntry = stepEntries.find(item => item.stepIndex === playHead)?.entry
+    const renderedHead = playHead
     const shouldFollowAfterMount = playing || follow
     runHeadChoreography(headState, headEntry, isNewHead, steppedForwardOne)
 
@@ -1247,7 +1254,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
       if (item.stepIndex <= playHead) {
         mountMermaidIn(item.entry, {
           onMounted: () => {
-            if (item.entry === latestVisibleEntry && shouldFollowAfterMount) {
+            if (playHead === renderedHead && !camera.isUserPaused() && item.entry === latestVisibleEntry && shouldFollowAfterMount) {
               camera.frameEntry(latestVisibleEntry, isForwardMove, {
                 instant: !playing && !steppedForwardOne,
                 tailEntry: latestAuxForHead,
