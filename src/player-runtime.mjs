@@ -5,6 +5,47 @@ import { buildPlayerData, categoryUsageLabel, contextUsageLabel, elapsedClock, r
 import { timeline } from './timeline.mjs'
 
 const shorten = (text, length) => (text.length > length ? `${text.slice(0, length)}…` : text)
+const playerScriptUrl = typeof document !== 'undefined' ? document.currentScript?.src || '' : ''
+const peleLoadCache = new Map()
+const mermaidInstances = new WeakMap()
+
+function resolveMermaidScriptUrl(customSrc) {
+  if (customSrc) return customSrc
+  if (typeof document === 'undefined') return ''
+  const base = playerScriptUrl || document.baseURI
+  return base ? new URL('./encore-mermaid.js', base).href : './encore-mermaid.js'
+}
+
+function loadPeleRuntime(customSrc) {
+  if (globalThis.pele?.mount) return Promise.resolve(globalThis.pele)
+  if (typeof document === 'undefined') return Promise.resolve(null)
+  const url = resolveMermaidScriptUrl(customSrc)
+  if (!url) return Promise.resolve(null)
+  if (peleLoadCache.has(url)) return peleLoadCache.get(url)
+
+  const promise = new Promise(resolve => {
+    const script = document.createElement('script')
+    script.src = url
+    script.async = true
+    script.addEventListener('load', () => resolve(globalThis.pele?.mount ? globalThis.pele : null), { once: true })
+    script.addEventListener('error', () => {
+      script.remove()
+      resolve(null)
+    }, { once: true })
+    ;(document.head || document.documentElement).append(script)
+  })
+  peleLoadCache.set(url, promise)
+  return promise
+}
+
+function hasMermaidBlocks(root) {
+  if (!root) return false
+  if (root.querySelector('[data-mermaid-block]')) return true
+  for (const tpl of root.querySelectorAll('template[data-doc-html]')) {
+    if (tpl.content?.querySelector('[data-mermaid-block]')) return true
+  }
+  return false
+}
 
 function buildTypewriterFrames(text, count = 14) {
   const clean = String(text || '').trim()
@@ -91,7 +132,7 @@ if (typeof globalThis !== 'undefined') {
   globalThis.createSessionPlaybackModel = createSessionPlaybackModel
 }
 
-export function attachPlayerController(containerEl, playerData, { lang = 'zh', initialStep = -1, onToggleLang } = {}) {
+export function attachPlayerController(containerEl, playerData, { lang = 'zh', initialStep = -1, mermaidSrc, onToggleLang } = {}) {
   const t = createTranslator(lang)
   const appEl = containerEl.querySelector('.session-app') || containerEl
   const root = containerEl.querySelector('.session-player')
@@ -155,6 +196,94 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
   let hoverCat = null
   let openCat = null
   const openItems = new Set()
+  const mountedMermaidBlocks = new Set()
+  let destroyed = false
+
+  function unmountMermaidBlock(blockEl) {
+    const mounted = mermaidInstances.get(blockEl)
+    if (mounted) {
+      mounted.destroy()
+      mermaidInstances.delete(blockEl)
+    }
+    mountedMermaidBlocks.delete(blockEl)
+  }
+
+  function unmountMermaidIn(root) {
+    if (!root) return
+    for (const blockEl of root.querySelectorAll('[data-mermaid-block]')) {
+      unmountMermaidBlock(blockEl)
+    }
+  }
+
+  function canMountMermaidBlock(blockEl) {
+    if (!blockEl?.isConnected) return false
+    if (blockEl.dataset.mermaidState === 'mounted' || blockEl.dataset.mermaidState === 'fallback') return false
+    if (blockEl.closest('[data-streaming="1"]')) return false
+    if (blockEl.closest('.is-future')) return false
+    if (blockEl.closest('details:not([open])')) return false
+    return true
+  }
+
+  function mountMermaidBlock(blockEl, peleLib) {
+    if (destroyed || !canMountMermaidBlock(blockEl)) return false
+    const codeEl = blockEl.querySelector('pre > code, code')
+    const source = codeEl?.textContent || ''
+    if (!source.trim()) return false
+    const aiBody = blockEl.closest('.session-ai-body')
+    if (aiBody && !aiBody.dataset.fullHtml) {
+      aiBody.dataset.fullHtml = aiBody.innerHTML
+    }
+    const preEl = blockEl.querySelector('pre')
+    const stage = document.createElement('div')
+    stage.className = 'encore-mermaid-stage'
+    blockEl.append(stage)
+    const mounted = peleLib.mount(stage, source, {
+      images: false,
+      linkRel: 'noopener noreferrer',
+      zoom: {
+        labels: {
+          zoomIn: t('mermaidZoomIn'),
+          zoomOut: t('mermaidZoomOut'),
+          reset: t('mermaidResetZoom'),
+        },
+      },
+    })
+    if (!mounted || mounted.error) {
+      mounted?.destroy()
+      stage.remove()
+      blockEl.dataset.mermaidState = 'fallback'
+      return false
+    }
+    preEl?.remove()
+    blockEl.dataset.mermaidState = 'mounted'
+    blockEl.classList.add('is-rendered')
+    mermaidInstances.set(blockEl, mounted)
+    mountedMermaidBlocks.add(blockEl)
+    return true
+  }
+
+  function mountMermaidIn(root, { onMounted } = {}) {
+    if (destroyed || !root) return
+    const pending = [...root.querySelectorAll('[data-mermaid-block]')].filter(canMountMermaidBlock)
+    if (!pending.length) return
+    const apply = peleLib => {
+      if (destroyed || !peleLib?.mount) return
+      let mountedAny = false
+      for (const blockEl of pending) {
+        if (mountMermaidBlock(blockEl, peleLib)) mountedAny = true
+      }
+      if (mountedAny && onMounted) onMounted()
+    }
+    if (globalThis.pele?.mount) {
+      apply(globalThis.pele)
+    } else {
+      loadPeleRuntime(mermaidSrc).then(apply)
+    }
+  }
+
+  if (hasMermaidBlocks(containerEl)) {
+    loadPeleRuntime(mermaidSrc)
+  }
 
   const camera = (() => {
     let targetTop = null
@@ -201,6 +330,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
       resumeFollow() {
         userPausedFollow = false
       },
+      isUserPaused: () => userPausedFollow,
       scrollTo(nextTop, instant = false) {
         if (!chatScroll) return
         const maxScroll = Math.max(0, chatScroll.scrollHeight - chatScroll.clientHeight)
@@ -350,7 +480,15 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
 
   if (play) play.hidden = false
   attachAttachmentReaders(containerEl, t, () => { if (playing) setPlaying(false) })
-  if (log) log.classList.add('is-staged')
+  if (log) {
+    log.classList.add('is-staged')
+    log.addEventListener('toggle', event => {
+      const details = event.target
+      if (details?.tagName === 'DETAILS' && details.open) {
+        mountMermaidIn(details)
+      }
+    }, true)
+  }
   for (const formats of containerEl.querySelectorAll('.session-video-formats')) {
     const figure = formats.closest('figure')
     const video = figure.querySelector('video')
@@ -413,6 +551,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
         if (playing) setPlaying(false)
         lightbox.classList.remove('is-doc')
         if (lightboxDoc) {
+          unmountMermaidIn(lightboxDoc)
           lightboxDoc.hidden = true
           lightboxDoc.innerHTML = ''
         }
@@ -435,16 +574,18 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
             lightboxImg.hidden = true
             lightboxImg.removeAttribute('src')
           }
+          unmountMermaidIn(lightboxDoc)
           lightboxDoc.innerHTML = tpl.innerHTML
           lightboxDoc.hidden = false
           if (lightboxTitle) lightboxTitle.textContent = docBtn.dataset.docTitle || t('docModalDefaultTitle')
           if (typeof lightbox.showModal === 'function') lightbox.showModal()
           else lightbox.setAttribute('open', '')
+          mountMermaidIn(lightboxDoc)
           if (lightboxDoc.parentElement) lightboxDoc.parentElement.scrollTop = 0
         }
         return
       }
-      if (event.target.closest('a, audio, video, summary, button')) return
+      if (event.target.closest('a, audio, video, summary, button, [data-mermaid-block]')) return
       if (stepIndex > playHead) return
       jumpToStep(stepIndex)
     })
@@ -571,10 +712,14 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
 
   const closeLightbox = () => {
     if (!lightbox) return
+    if (lightboxDoc) unmountMermaidIn(lightboxDoc)
     if (typeof lightbox.close === 'function' && lightbox.open) lightbox.close()
     else lightbox.removeAttribute('open')
   }
   lightboxClose?.addEventListener('click', closeLightbox)
+  lightbox?.addEventListener('close', () => {
+    if (lightboxDoc) unmountMermaidIn(lightboxDoc)
+  })
   lightbox?.addEventListener('click', event => {
     if (event.target === lightbox) closeLightbox()
   })
@@ -696,6 +841,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
         const imgs = rec.images?.length
           ? `<div class="session-thumbs">${rec.images.map(src => `<img src="${escapeHtml(src)}" alt="" style="max-width:100%;border-radius:6px">`).join('')}</div>`
           : ''
+        unmountMermaidIn(lightboxDoc)
         lightboxDoc.innerHTML = `<pre class="sp-modal-pre">${escapeHtml(String(rec.payload || ''))}</pre>${imgs}`
         lightboxDoc.hidden = false
         if (lightboxTitle) lightboxTitle.textContent = `${rec.tag ? `[${rec.tag}] ` : ''}${rec.title}`
@@ -815,7 +961,9 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
       return
     }
     const fullHtml = body.dataset.fullHtml || (body.dataset.fullHtml = body.innerHTML)
+    unmountMermaidIn(body)
     body.innerHTML = fullHtml
+    body.dataset.streaming = '1'
 
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
     const segs = []
@@ -832,6 +980,8 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
       totalChars += txt.length
     }
     if (totalChars < 2) {
+      delete body.dataset.streaming
+      mountMermaidIn(body)
       if (onDone) onDone()
       return
     }
@@ -852,8 +1002,11 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
     leadSpan.className = 'session-soft-lead'
 
     activeCleanup = () => {
+      delete body.dataset.streaming
       leadSpan.remove()
+      unmountMermaidIn(body)
       body.innerHTML = fullHtml
+      mountMermaidIn(body)
     }
 
     const baseCps = totalChars > 480 ? Math.min(115, 48 + (totalChars - 480) * 0.09) : 44
@@ -902,8 +1055,16 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
       } else {
         activeCleanup = null
         stepBusy = false
+        delete body.dataset.streaming
         leadSpan.remove()
+        unmountMermaidIn(body)
         body.innerHTML = fullHtml
+        const entryStep = Number(headEntry.dataset.step)
+        mountMermaidIn(body, {
+          onMounted: () => {
+            if (playHead === entryStep) camera.followBottom()
+          },
+        })
         camera.followBottom()
         if (onDone) onDone()
       }
@@ -1085,7 +1246,24 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
     const isNewHead = playHead !== animatedHead
     if (isNewHead) animatedHead = playHead
     const headEntry = stepEntries.find(item => item.stepIndex === playHead)?.entry
+    const renderedHead = playHead
+    const shouldFollowAfterMount = playing || follow
     runHeadChoreography(headState, headEntry, isNewHead, steppedForwardOne)
+
+    for (const item of stepEntries) {
+      if (item.stepIndex <= playHead) {
+        mountMermaidIn(item.entry, {
+          onMounted: () => {
+            if (playHead === renderedHead && !camera.isUserPaused() && item.entry === latestVisibleEntry && shouldFollowAfterMount) {
+              camera.frameEntry(latestVisibleEntry, isForwardMove, {
+                instant: !playing && !steppedForwardOne,
+                tailEntry: latestAuxForHead,
+              })
+            }
+          },
+        })
+      }
+    }
 
     if (latestVisibleEntry && (playing || follow)) {
       camera.frameEntry(latestVisibleEntry, isForwardMove, {
@@ -1195,7 +1373,7 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
 
   const onKeyDown = event => {
     if (lightbox?.open || event.target.closest('dialog[open]') || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
-    if (event.target.closest('input, textarea, select, a, audio, video, .session-video-formats, summary, [contenteditable]')) return
+    if (event.target.closest('input, textarea, select, a, audio, video, .session-video-formats, summary, [contenteditable], [data-mermaid-block]')) return
     if (event.key === ' ' && event.target.closest('button')) return
     if (event.key === 'ArrowLeft') {
       setPlaying(false)
@@ -1239,7 +1417,10 @@ export function attachPlayerController(containerEl, playerData, { lang = 'zh', i
 
   return {
     destroy() {
+      destroyed = true
       clearStepAnimations()
+      for (const blockEl of [...mountedMermaidBlocks]) unmountMermaidBlock(blockEl)
+      if (lightboxDoc) unmountMermaidIn(lightboxDoc)
       camera.stop()
       labelObserver?.disconnect()
       appEl.removeEventListener('keydown', onKeyDown)
@@ -1276,6 +1457,7 @@ export async function createEncorePlayer(targetEl, sourceOrSession, options = {}
     const activeController = attachPlayerController(el, playerData, {
       lang: activeLang,
       initialStep: options.initialStep ?? -1,
+      mermaidSrc: options.mermaidSrc,
     })
     return {
       setLang: () => {},
@@ -1324,6 +1506,7 @@ export async function createEncorePlayer(targetEl, sourceOrSession, options = {}
     activeController = attachPlayerController(el, playerData, {
       lang: activeLang,
       initialStep: preserveStep,
+      mermaidSrc: options.mermaidSrc,
       onToggleLang: (nextLang, curStep) => mountWithLang(nextLang, curStep),
     })
   }

@@ -13,7 +13,7 @@ import { detectInput, detectJsonlTool, scanRecentSessions } from './detect.mjs'
 import { createTranslator, DICTS, resolveLang } from './i18n.mjs'
 import { extractImages } from './images.mjs'
 import { escapeHtml, renderMarkdown } from './markdown.mjs'
-import { buildStandalonePlayerJs, renderIndexHtml, writePlayerAssets } from './player-assets.mjs'
+import { buildStandalonePlayerJs, renderIndexHtml, sessionHasMermaid, writePlayerAssets } from './player-assets.mjs'
 import { attachPlayerController, createEncorePlayer, createSessionPlaybackModel } from './player-runtime.mjs'
 import { clipSession, findLeaks, redactSession, redactText } from './redact.mjs'
 import { buildPlayerData, elapsedClock, renderPlayerWidget, wallClock } from './render.mjs'
@@ -110,6 +110,7 @@ export async function importRawSession(files, {
     const assets = writePlayerAssets(targetDir, {
       title: session.title,
       lang: lang || session.lang || 'auto',
+      mermaid: sessionHasMermaid(session),
     })
 
     return {
@@ -191,6 +192,7 @@ export async function rebuildReplayDir(dirOrSessionFile, {
   const assets = writePlayerAssets(targetDir, {
     title: session.title,
     lang: lang || session.lang || 'auto',
+    mermaid: sessionHasMermaid(session),
   })
 
   return {
@@ -253,6 +255,7 @@ export {
   resolveLang,
   scanRecentSessions,
   serveReplayDir,
+  sessionHasMermaid,
   sumStats,
   timeline,
   tools,

@@ -14,12 +14,15 @@ importers:
       node-xlsx:
         specifier: 0.25.0
         version: 0.25.0
+      pele:
+        specifier: ^1.13.0
+        version: 1.13.0
       protobufjs:
         specifier: 8.8.1
         version: 8.8.1
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@14.18.63)
+        version: 0.35.5
     devDependencies:
       '@playwright/test':
         specifier: 1.65.1
@@ -200,9 +203,6 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@types/node@14.18.63':
-    resolution: {integrity: sha512-fAtCfv4jJg+ExtXhvCkCqUKZ+4ok/JQk01qDKhL5BDDoS3AxKXhV5/MAVUZyQnSEd2GT92fkgZl0pz0Q0AzcIQ==}
-
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
@@ -214,6 +214,10 @@ packages:
     resolution: {integrity: sha512-f8dAUau3+XbkZxvm+85WhJ80j4vDDz597hwn8Db5j/uF6OAnrM3CTSkOZIbwGTS9uQoKbnfbJEngJMqILTzk/g==}
     engines: {node: '>=18'}
     hasBin: true
+
+  pele@1.13.0:
+    resolution: {integrity: sha512-Ie8UKY9x00MsuR3jO6AzUwzK2Z6MIV3Tf4EDdITiuk8Uaz8K7g0R082WqsqNaSU8DdgkrRvZThzhit83mi/uiw==}
+    engines: {node: '>=20'}
 
   playwright-core@1.65.1:
     resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
@@ -365,14 +369,13 @@ snapshots:
     dependencies:
       playwright: 1.65.1
 
-  '@types/node@14.18.63':
-    optional: true
-
   detect-libc@2.1.2: {}
 
   long@5.3.2: {}
 
   node-xlsx@0.25.0: {}
+
+  pele@1.13.0: {}
 
   playwright-core@1.65.1: {}
 
@@ -386,7 +389,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  sharp@0.35.5(@types/node@14.18.63):
+  sharp@0.35.5:
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -417,7 +420,6 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 14.18.63
 
   tslib@2.9.1:
     optional: true

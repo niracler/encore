@@ -88,8 +88,15 @@ export function renderMarkdown(source) {
         if (close && close[1].length >= fence[1].length) break
         codeLines.push(codeLine)
       }
-      const cls = lang ? ` class="language-${escapeHtml(lang)}"` : ''
-      out.push(`<pre><code${cls}>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+      const isMermaid = lang.toLowerCase() === 'mermaid'
+      const codeText = codeLines.join('\n')
+      const cls = lang ? ` class="language-${escapeHtml(isMermaid ? 'mermaid' : lang)}"` : ''
+      const pre = `<pre><code${cls}>${escapeHtml(codeText)}</code></pre>`
+      if (isMermaid && codeText.trim()) {
+        out.push(`<div class="encore-mermaid" data-mermaid-block>${pre}</div>`)
+      } else {
+        out.push(pre)
+      }
       continue
     }
 

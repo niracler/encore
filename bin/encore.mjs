@@ -81,7 +81,9 @@ function printBuildReport(result, { isTempDefault = false } = {}) {
   if (framesCount) {
     console.log(`   Frames  : ${framesCount} WebP frame(s) in frames[] (edit ${shownSession} to curate or relabel)`)
   }
-  console.log(`   Files   : index.html, session.json, encore-player.js, encore-player.css`)
+  const assetFiles = ['index.html', 'session.json', 'encore-player.js', 'encore-player.css']
+  if (result.assets?.mermaidJs) assetFiles.push('encore-mermaid.js')
+  console.log(`   Files   : ${assetFiles.join(', ')}`)
   if (mode === 'import' && isTempDefault) {
     console.log(`   Note    : Saved to a temporary directory. Pass -o <dir> to keep a portable copy.`)
   }
