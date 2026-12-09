@@ -4,6 +4,17 @@ All notable changes to `@niracler/encore` will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Added
+- Render fenced `mermaid` code blocks in replies, thinking blocks, and document/sub-agent preview modals as themed interactive SVGs with zoom/pan controls via [`pele`](https://github.com/obsidianmd/pele). `encore-mermaid.js` is emitted only for sessions containing Mermaid diagrams and loaded on demand, with automatic fallback to raw code blocks on syntax errors or missing scripts.
+- Share a built Replay over your local network via `--lan` or `--host <addr>` on `encore` and `encore play`. Non-loopback bindings serve under an ephemeral `/s/<token>/` path (returning `404` on `/`), default to a random port unless `--port` is set, and surface Leak Check warnings before sharing.
+- Extend `serveReplayDir()` with `host` and `basePath` options and return `host`, `basePath`, and `networkUrls`.
+- Add an adapter conformance contract test suite (`test/adapter-conformance.test.mjs`) and a CI-enforced agent capability matrix in `README.md` and `README.zh-CN.md`.
+
+### Changed
+- Tighten README and showcase copy, elevate Quick Start above the fold, add a social preview image, and update architecture diagrams with Antigravity and LAN sharing.
+
 ## [0.4.2] - 2026-11-27
 
 ### Added
@@ -73,7 +84,8 @@ All notable changes to `@niracler/encore` will be documented in this file.
 - Live 7-bucket Context Window inspector, compaction handoff boundaries, sub-agent report modals, WebP frame extraction, and automatic privacy redaction.
 - Bilingual (`zh` / `en`) UI and companion curation skill (`skills/encore/SKILL.md`).
 
-[Unreleased]: https://github.com/niracler/encore/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/niracler/encore/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/niracler/encore/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/niracler/encore/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/niracler/encore/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/niracler/encore/compare/v0.3.0...v0.4.0
